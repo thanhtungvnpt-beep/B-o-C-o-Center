@@ -227,29 +227,26 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1D39]/70 p-4 backdrop-blur-[1px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="report-detail-title"
     >
-      <div className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl">
+      <div className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden border-2 border-[#1A1A1A] bg-[#FCF9F2] shadow-2xl">
         {/* Modal Header */}
-        <div className="flex items-center justify-between gap-4 border-b border-slate-200 bg-[#0A1F44] px-6 py-4 text-white">
+        <div className="flex items-center justify-between gap-4 border-b border-[#1A1A1A] bg-[#0B1D39] px-6 py-4 text-[#FCF9F2]">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-blue-200">
-              <span
-                style={{ backgroundColor: vendor.badgeColor }}
-                className="rounded px-2 py-0.5 text-[11px] font-bold text-white"
-              >
+            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-[#D6CFC0]">
+              <span className="border border-[#FDE68A]/50 bg-[#10284D] px-2 py-0.5 font-bold text-[#FDE68A]">
                 {vendor.code}
               </span>
               <span>{reportType.name}</span>
               <span aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums">{submission.reportDate}</span>
+              <span className="tabular-nums">{submission.reportDate}</span>
             </div>
             <h2
               id="report-detail-title"
-              className="mt-1 truncate font-display text-base font-semibold text-white"
+              className="mt-1 truncate font-editorial text-lg font-bold text-[#FCF9F2]"
             >
               {activeVersionName}
             </h2>
@@ -259,7 +256,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
             <button
               type="button"
               onClick={() => handleDownload(activeVersionUrl, activeVersionName)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-blue-700 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 border border-[#FCF9F2]/30 bg-[#15803D] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#166534] cursor-pointer whitespace-nowrap"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Tải xuống</span>
@@ -268,7 +265,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Đóng"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-blue-200 hover:bg-white/10 hover:text-white cursor-pointer"
+              className="inline-flex h-8 w-8 items-center justify-center border border-white/20 text-[#D6CFC0] hover:bg-white/10 hover:text-white cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
@@ -278,9 +275,9 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
         {/* Body */}
         <div className="grid flex-1 grid-cols-1 overflow-hidden lg:grid-cols-[minmax(0,1fr)_320px]">
           {/* Left: Metadata Strip + File Preview */}
-          <div className="flex flex-col overflow-y-auto border-b border-slate-200 p-5 lg:border-b-0 lg:border-r space-y-4">
+          <div className="flex flex-col overflow-y-auto border-b border-[#C9C1B0] p-5 lg:border-b-0 lg:border-r space-y-4">
             {/* Metadata Grid */}
-            <dl className="grid grid-cols-2 gap-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 text-xs sm:grid-cols-4">
+            <dl className="grid grid-cols-2 gap-3 border border-[#C9C1B0] bg-[#EFE9DC] p-3.5 text-xs sm:grid-cols-4">
               <div>
                 <dt className="text-slate-500">Trạng thái kiểm soát</dt>
                 <dd className="mt-1 font-semibold">

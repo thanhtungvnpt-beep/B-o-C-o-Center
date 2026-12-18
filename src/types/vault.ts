@@ -1,13 +1,18 @@
 export type VaultModule = 'PRODUCTION' | 'EQM' | 'QUALITY';
 export type ReportPeriod = 'HOURLY' | 'DAILY' | 'WEEKLY' | 'MONTHLY';
-export type SidebarView =
+export type VdrNavTab =
   | 'HOME'
-  | 'DAILY_OVERVIEW'
+  | 'VENDOR_DAILY'
+  | 'CONTROL_TOWER'
   | 'PRODUCTION'
   | 'EQM'
   | 'QUALITY'
-  | 'STATS'
-  | 'SETTINGS';
+  | 'MANPOWER'
+  | 'MATERIAL'
+  | 'NEW_MODEL'
+  | 'REPORTS'
+  | 'AI_ADVISOR';
+export type SidebarView = VdrNavTab;
 
 export type SubmissionStatus = 'submitted' | 'late';
 export type UserRole = 'ADMIN' | 'MANAGER' | 'VENDOR_UPLOADER';

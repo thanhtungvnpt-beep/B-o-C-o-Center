@@ -1,9 +1,9 @@
 import React, { useRef, useState } from 'react';
 import {
   AlertCircle,
+  BookOpen,
   Check,
   Clock,
-  FileText,
   Info,
   Lock,
   Plus,
@@ -15,7 +15,6 @@ import type {
   VaultSubmission,
   VaultVendor,
 } from '../types/vault';
-import { getVendorShortBadge, ReportTypeIcon } from './VaultIcons';
 
 interface ReportingMatrixProps {
   module: VaultModule;
@@ -70,20 +69,20 @@ export const ReportingMatrix: React.FC<ReportingMatrixProps> = ({
 
   if (reportTypes.length === 0) {
     return (
-      <div className="rounded-xl border border-blue-100 bg-white p-12 text-center shadow-xs">
-        <p className="font-display text-base font-semibold text-slate-900">
+      <div className="border border-[#C9C1B0] bg-[#FCF9F2] p-10 text-center">
+        <p className="font-editorial text-lg font-bold text-[#0B1D39]">
           Chưa có loại báo cáo nào cho chu kỳ này
         </p>
-        <p className="mt-1.5 text-sm text-slate-500">
-          Quản trị viên có thể thêm loại báo cáo mới trong phần Cấu hình để tự động tạo hàng trong bảng.
+        <p className="mt-1 text-xs text-[#524D44]">
+          Quản trị viên có thể thêm hạng mục báo cáo mới trong phần Reports (Admin) để tạo hàng mới trên bảng.
         </p>
         {onOpenAdminAddReportType && (
           <button
             type="button"
             onClick={onOpenAdminAddReportType}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-medium text-white hover:bg-blue-700 cursor-pointer"
+            className="mt-4 inline-flex items-center gap-1.5 bg-[#0B1D39] px-4 py-2 text-xs font-semibold text-[#FCF9F2] hover:bg-[#132E59] cursor-pointer"
           >
-            <Plus className="h-4 w-4" aria-hidden="true" />
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Thêm loại báo cáo</span>
           </button>
         )}
@@ -92,60 +91,50 @@ export const ReportingMatrix: React.FC<ReportingMatrixProps> = ({
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2.5">
       {/* Main Reporting Matrix Container */}
-      <div className="overflow-x-auto rounded-xl border border-[#D4E2F4] bg-white shadow-xs">
+      <div className="overflow-x-auto border border-[#1A1A1A] bg-[#FCF9F2]">
         <table className="w-full min-w-[1040px] border-collapse table-fixed">
           <thead>
-            <tr className="bg-gradient-to-r from-[#0A1F44] via-[#0F2F63] to-[#0E2854] text-white">
-              <th className="sticky left-0 z-20 w-[230px] border-r border-white/10 bg-[#0A1F44] px-4 py-3 text-left font-display text-sm font-semibold">
-                Loại báo cáo
+            <tr className="bg-[#0B1D39] text-[#FCF9F2]">
+              <th className="sticky left-0 z-20 w-[236px] border-r border-white/20 bg-[#0B1D39] px-3.5 py-2.5 text-left font-editorial text-sm font-bold tracking-wide">
+                LOẠI BÁO CÁO
               </th>
               {vendors.map((vendor) => (
                 <th
                   key={vendor.id}
-                  className="border-r border-white/10 px-2 py-2.5 text-center last:border-r-0"
+                  className="border-r border-white/15 px-2 py-2.5 text-center last:border-r-0"
                 >
-                  <div className="flex flex-col items-center gap-1.5">
-                    <span
-                      style={{ backgroundColor: vendor.badgeColor }}
-                      className="inline-flex h-6 min-w-[44px] items-center justify-center rounded-md px-2 text-[11px] font-bold tracking-wide text-white shadow-xs"
-                    >
-                      {getVendorShortBadge(vendor.code)}
+                  <span className="block truncate font-mono text-xs font-bold tracking-wider text-[#FCF9F2]">
+                    {vendor.code}
+                  </span>
+                  {vendor.isCentral && (
+                    <span className="block font-mono text-[9px] tracking-widest text-[#FDE68A]">
+                      CENTRAL
                     </span>
-                    <span className="truncate max-w-full text-[11px] font-semibold tracking-wide text-blue-50">
-                      {vendor.code}
-                    </span>
-                  </div>
+                  )}
                 </th>
               ))}
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-[#E4EDF8]">
+          <tbody className="divide-y divide-[#C9C1B0]">
             {reportTypes.map((rt) => (
-              <tr key={rt.id} className="transition-colors hover:bg-slate-50/40">
+              <tr key={rt.id} className="transition-colors hover:bg-[#F3EDE0]/50">
                 {/* Report Type Column (Sticky Left) */}
-                <td className="sticky left-0 z-10 border-r border-[#E4EDF8] bg-[#F8FBFF] px-4 py-3 align-middle">
-                  <div className="flex items-start gap-2.5">
-                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white border border-blue-100 shadow-2xs">
-                      <ReportTypeIcon iconKey={rt.iconKey} className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="font-display text-[13px] font-semibold leading-snug text-slate-900">
-                        {rt.name}
-                      </p>
-                      {rt.subLabel && (
-                        <p className="truncate text-[11px] text-slate-500">({rt.subLabel})</p>
-                      )}
-                      <p className="mt-0.5 font-mono text-[10px] tabular-nums text-slate-400">
-                        Hạn: {rt.deadlineTime}
-                      </p>
-                    </div>
-                  </div>
+                <td className="sticky left-0 z-10 border-r border-[#C9C1B0] bg-[#EFE9DC] px-3.5 py-2.5 align-middle">
+                  <p className="font-editorial text-[13.5px] font-bold leading-snug text-[#1A1A1A]">
+                    {rt.name}
+                  </p>
+                  {rt.subLabel && (
+                    <p className="truncate text-[11px] text-[#524D44]">{rt.subLabel}</p>
+                  )}
+                  <p className="mt-0.5 font-mono text-[10px] tabular-nums text-[#524D44]">
+                    Hạn nộp: {rt.deadlineTime}
+                  </p>
                 </td>
 
-                {/* Vendor Columns (Fixed Columns) */}
+                {/* Vendor Columns (Fixed Vertical Columns) */}
                 {vendors.map((vendor) => {
                   const cellKey = `${rt.id}__${vendor.id}`;
                   const submission = submissionLookup.get(cellKey) ?? null;
@@ -157,7 +146,7 @@ export const ReportingMatrix: React.FC<ReportingMatrixProps> = ({
                   return (
                     <td
                       key={vendor.id}
-                      className="border-r border-[#EBF2FA] p-2 align-middle last:border-r-0"
+                      className="border-r border-[#D6CFC0] p-1.5 align-middle last:border-r-0"
                     >
                       <input
                         ref={(el) => {
@@ -176,19 +165,19 @@ export const ReportingMatrix: React.FC<ReportingMatrixProps> = ({
                       />
 
                       {isUploading ? (
-                        <div className="flex h-[74px] flex-col items-center justify-center rounded-lg border border-blue-300 bg-blue-50 px-2 text-center">
-                          <span className="text-[11px] font-semibold text-blue-700">
-                            Đang tải... {progress}%
+                        <div className="flex h-[68px] flex-col items-center justify-center border border-[#0B1D39] bg-[#EFE9DC] px-2 text-center">
+                          <span className="font-mono text-[10px] font-bold tabular-nums text-[#0B1D39]">
+                            ĐANG TẢI {progress}%
                           </span>
-                          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-blue-200">
+                          <div className="mt-1.5 h-1.5 w-full bg-[#D6CFC0]">
                             <div
-                              className="h-full bg-blue-600 transition-all duration-150"
+                              className="h-full bg-[#0B1D39] transition-all duration-150"
                               style={{ width: `${progress}%` }}
                             />
                           </div>
                         </div>
                       ) : submission ? (
-                        /* State 2 (Submitted) / Late */
+                        /* SUBMITTED or LATE STATE (Compact Newspaper Entry) */
                         <div
                           role="button"
                           tabIndex={0}
@@ -224,43 +213,61 @@ export const ReportingMatrix: React.FC<ReportingMatrixProps> = ({
                             const file = e.dataTransfer.files?.[0];
                             if (file) onDropFileToCell(rt, vendor, file);
                           }}
-                          title={`${submission.fileName} — Nhấn để xem chi tiết hoặc thả file mới để cập nhật phiên bản`}
-                          className={`group relative flex h-[74px] flex-col items-center justify-center rounded-lg border px-1.5 text-center transition-all cursor-pointer ${
+                          title={`${submission.fileName} — Nhấn để xem chi tiết hoặc thả file mới để cập nhật`}
+                          className={`relative flex h-[68px] flex-col justify-between border px-2 py-1.5 text-left transition-colors cursor-pointer ${
                             isDragging
-                              ? 'border-2 border-dashed border-blue-600 bg-blue-50'
+                              ? 'border-2 border-dashed border-[#0B1D39] bg-[#EFE9DC]'
                               : submission.status === 'late'
-                                ? 'border-red-200 bg-red-50/70 hover:border-red-400 hover:bg-red-50'
-                                : 'border-[#C6E8D4] bg-[#EDF8F2] hover:border-emerald-500 hover:bg-[#E2F4EA]'
+                                ? 'border-[#FCA5A5] bg-[#FEF2F2] hover:border-[#B91C1C]'
+                                : 'border-[#86EFAC] bg-[#F1F8F3] hover:border-[#15803D]'
                           }`}
                         >
-                          {/* Status Badge Top-Right */}
-                          <span
-                            className={`absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full text-white shadow-2xs ${
-                              submission.status === 'late' ? 'bg-red-600' : 'bg-[#16A34A]'
-                            }`}
-                          >
-                            {submission.status === 'late' ? (
-                              <AlertCircle className="h-2.5 w-2.5" aria-hidden="true" />
-                            ) : (
-                              <Check className="h-2.5 w-2.5 stroke-[3]" aria-hidden="true" />
-                            )}
-                          </span>
-
-                          {/* Report Book / Document Icon */}
-                          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#1D6FE8] text-white shadow-2xs">
-                            <FileText className="h-4 w-4" aria-hidden="true" />
+                          {/* Top row: Book Icon + Status Indicator */}
+                          <div className="flex items-center justify-between gap-1">
+                            <BookOpen
+                              className={`h-3.5 w-3.5 shrink-0 ${
+                                submission.status === 'late'
+                                  ? 'text-[#B91C1C]'
+                                  : 'text-[#0B1D39]'
+                              }`}
+                              aria-hidden="true"
+                            />
+                            <span
+                              className={`inline-flex items-center gap-0.5 px-1 py-0.5 font-mono text-[9px] font-bold text-white ${
+                                submission.status === 'late' ? 'bg-[#B91C1C]' : 'bg-[#15803D]'
+                              }`}
+                            >
+                              {submission.status === 'late' ? (
+                                <>
+                                  <AlertCircle className="h-2.5 w-2.5" aria-hidden="true" />
+                                  <span>TRỄ</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Check className="h-2.5 w-2.5 stroke-[3]" aria-hidden="true" />
+                                  <span>ĐẠT</span>
+                                </>
+                              )}
+                            </span>
                           </div>
 
-                          {/* Timestamp & concise file label */}
-                          <span className="mt-1 font-mono text-[11px] font-semibold tabular-nums text-slate-800">
-                            {formatShortTimestamp(submission.uploadedAt)}
-                          </span>
-                          <span className="w-full truncate text-[10px] text-slate-500 px-0.5">
+                          {/* Middle: Filename */}
+                          <p className="truncate font-mono text-[10px] font-semibold text-[#1A1A1A]">
                             {submission.fileName}
-                          </span>
+                          </p>
+
+                          {/* Bottom: Upload Date & Time + Version */}
+                          <div className="flex items-center justify-between font-mono text-[9.5px] tabular-nums text-[#524D44]">
+                            <span>{formatShortTimestamp(submission.uploadedAt)}</span>
+                            {submission.versionCount > 1 && (
+                              <span className="font-bold text-[#0B1D39]">
+                                v{submission.versionCount}
+                              </span>
+                            )}
+                          </div>
                         </div>
                       ) : (
-                        /* State 1: Pending / Empty Drop Cell */
+                        /* EMPTY STATE (Compact Newspaper Drop Zone) */
                         <div
                           role="button"
                           tabIndex={canUploadToVendor ? 0 : -1}
@@ -298,25 +305,27 @@ export const ReportingMatrix: React.FC<ReportingMatrixProps> = ({
                             const file = e.dataTransfer.files?.[0];
                             if (file) onDropFileToCell(rt, vendor, file);
                           }}
-                          className={`flex h-[74px] flex-col items-center justify-center rounded-lg border border-dashed px-1.5 text-center transition-all ${
+                          className={`flex h-[68px] flex-col items-center justify-center border border-dashed px-1.5 text-center transition-colors ${
                             !canUploadToVendor
-                              ? 'border-slate-200 bg-slate-50/60 text-slate-400 cursor-not-allowed'
+                              ? 'border-[#D6CFC0] bg-[#F4EFE4] text-[#8D8576] cursor-not-allowed'
                               : isDragging
-                                ? 'border-2 border-blue-600 bg-blue-50 text-blue-700 cursor-pointer'
-                                : 'border-[#BFD3F2] bg-[#F7FAFF] text-blue-600 hover:border-blue-500 hover:bg-blue-50/70 cursor-pointer'
+                                ? 'border-2 border-[#0B1D39] bg-[#EFE9DC] text-[#0B1D39] cursor-pointer'
+                                : 'border-[#A89F8D] bg-[#FBF8F1] text-[#423E37] hover:border-[#0B1D39] hover:bg-[#F3EDE0] cursor-pointer'
                           }`}
                         >
                           {canUploadToVendor ? (
                             <>
-                              <Plus className="h-4 w-4 text-blue-600" aria-hidden="true" />
-                              <span className="mt-1 text-[11px] font-medium text-blue-700 leading-tight">
-                                {isDragging ? 'Thả file ngay' : 'Thả file vào đây'}
+                              <Plus className="h-3.5 w-3.5 text-[#0B1D39]" aria-hidden="true" />
+                              <span className="mt-1 font-mono text-[9px] font-bold leading-tight tracking-tight text-[#1A1A1A]">
+                                {isDragging ? 'THẢ FILE NGAY' : 'THẢ FILE BÁO CÁO VÀO ĐÂY'}
                               </span>
                             </>
                           ) : (
                             <>
-                              <Lock className="h-3.5 w-3.5 text-slate-300" aria-hidden="true" />
-                              <span className="mt-1 text-[10px] text-slate-400">Chưa nộp</span>
+                              <Lock className="h-3 w-3 text-[#8D8576]" aria-hidden="true" />
+                              <span className="mt-1 font-mono text-[9px] text-[#8D8576]">
+                                CHƯA NỘP
+                              </span>
                             </>
                           )}
                         </div>
@@ -330,39 +339,27 @@ export const ReportingMatrix: React.FC<ReportingMatrixProps> = ({
         </table>
       </div>
 
-      {/* Bottom Guide & Legend Bar matching reference image */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#D4E2F4] bg-[#F4F8FF] px-4 py-2.5 text-xs">
-        <div className="flex items-center gap-2.5 text-slate-700">
-          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white">
-            <Info className="h-3.5 w-3.5" aria-hidden="true" />
-          </span>
+      {/* Editorial Legend & Instructions Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border border-[#C9C1B0] bg-[#EFE9DC] px-4 py-2 text-xs text-[#2E2A24]">
+        <div className="flex items-center gap-2">
+          <Info className="h-4 w-4 shrink-0 text-[#0B1D39]" aria-hidden="true" />
           <span>
-            <strong className="font-semibold text-slate-900">Hướng dẫn:</strong> Kéo thả file báo cáo vào ô tương ứng của từng Vendor và loại báo cáo.
+            <strong>Quy trình nộp:</strong> Chọn chu kỳ → Tìm cột Vendor & hàng báo cáo → Kéo thả file (PDF, Excel, Word, Ảnh) vào ô.
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-700">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#16A34A] text-white">
-              <Check className="h-2.5 w-2.5 stroke-[3]" aria-hidden="true" />
-            </span>
-            <span>Đã nộp</span>
+        <div className="flex flex-wrap items-center gap-4 font-mono text-[11px]">
+          <span className="inline-flex items-center gap-1.5 text-[#15803D] font-semibold">
+            <Check className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>ĐÚNG HẠN</span>
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="flex h-4 w-4 items-center justify-center rounded-full bg-amber-500 text-white">
-              <Clock className="h-2.5 w-2.5" aria-hidden="true" />
-            </span>
-            <span>Chưa nộp</span>
+          <span className="inline-flex items-center gap-1.5 text-[#B45309] font-semibold">
+            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>CHƯA NỘP</span>
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="flex h-4 w-4 items-center justify-center rounded-full bg-red-600 text-white">
-              <AlertCircle className="h-2.5 w-2.5" aria-hidden="true" />
-            </span>
-            <span>Nộp trễ</span>
-          </span>
-          <span className="inline-flex items-center gap-1.5 border-l border-slate-300 pl-3 text-blue-700">
-            <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Xem chi tiết</span>
+          <span className="inline-flex items-center gap-1.5 text-[#B91C1C] font-semibold">
+            <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>NỘP TRỄ</span>
           </span>
         </div>
       </div>

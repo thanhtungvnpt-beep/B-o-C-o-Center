@@ -213,19 +213,22 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({
   const rtMap = new Map(reportTypes.map((r) => [r.id, r]));
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Header & Sub-navigation */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#D4E2F4] bg-white p-5 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t-2 border-b border-[#1A1A1A] bg-[#FCF9F2] p-5">
         <div>
-          <h1 className="font-display text-lg font-bold text-slate-900">
-            Cấu hình quản trị hệ thống (Admin Configuration)
+          <p className="font-mono text-[10px] font-semibold tracking-widest text-[#524D44] uppercase">
+            VDR 360° ADMINISTRATION & REPORT ARCHIVE
+          </p>
+          <h1 className="font-editorial text-2xl font-bold text-[#0B1D39]">
+            Cấu hình danh mục báo cáo & Kiểm soát nộp (Admin)
           </h1>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Quản lý danh mục báo cáo động, thời hạn nộp, danh sách 8 đơn vị, phân quyền và theo dõi thiếu báo cáo.
+          <p className="mt-0.5 text-xs text-[#423E37]">
+            Thêm/sửa danh mục báo cáo theo chu kỳ, cấu hình hạn nộp, quản lý 8 đơn vị, phân quyền và theo dõi báo cáo thiếu.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1">
+        <div className="flex flex-wrap items-center border border-[#C9C1B0] bg-[#EFE9DC] p-1">
           {[
             { id: 'report-types', label: 'Danh mục báo cáo', icon: Plus },
             { id: 'vendors', label: 'Đơn vị / Vendor', icon: Users },
@@ -239,8 +242,8 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => setTab(item.id as AdminTab)}
-                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
-                  active ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                  active ? 'bg-[#0B1D39] text-[#FCF9F2]' : 'text-[#2E2A24] hover:bg-[#E4DEC9]'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
