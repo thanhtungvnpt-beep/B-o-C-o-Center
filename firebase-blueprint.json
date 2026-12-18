@@ -1,0 +1,193 @@
+{
+  "entities": {
+    "VaultVendor": {
+      "title": "VaultVendor",
+      "description": "Manufacturing unit or vendor column in the reporting matrix.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "badgeColor": { "type": "string", "maxLength": 30 },
+        "isCentral": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "code",
+        "name",
+        "badgeColor",
+        "isCentral",
+        "isActive",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VaultReportType": {
+      "title": "VaultReportType",
+      "description": "Admin-configurable report category row belonging to a module and reporting period.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "module": { "type": "string", "enum": ["PRODUCTION", "EQM", "QUALITY"] },
+        "period": { "type": "string", "enum": ["HOURLY", "DAILY", "WEEKLY", "MONTHLY"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "subLabel": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 500 },
+        "iconKey": { "type": "string", "maxLength": 40 },
+        "deadlineTime": { "type": "string", "maxLength": 10 },
+        "windowStart": { "type": "string", "maxLength": 10 },
+        "windowEnd": { "type": "string", "maxLength": 10 },
+        "isHidden": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "module",
+        "period",
+        "name",
+        "subLabel",
+        "description",
+        "iconKey",
+        "deadlineTime",
+        "windowStart",
+        "windowEnd",
+        "isHidden",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VaultSubmission": {
+      "title": "VaultSubmission",
+      "description": "Active report cell state at (module, period, periodKey, reportTypeId, vendorId).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "module": { "type": "string", "enum": ["PRODUCTION", "EQM", "QUALITY"] },
+        "period": { "type": "string", "enum": ["HOURLY", "DAILY", "WEEKLY", "MONTHLY"] },
+        "periodKey": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "reportDate": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "reportTypeId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "vendorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "status": { "type": "string", "enum": ["submitted", "late"] },
+        "isDuplicate": { "type": "boolean" },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "fileSize": { "type": "number" },
+        "mimeType": { "type": "string", "maxLength": 150 },
+        "fileUrl": { "type": "string", "maxLength": 500 },
+        "uploadedBy": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "uploadedAt": { "type": "string", "format": "date-time" },
+        "versionCount": { "type": "integer" },
+        "note": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "module",
+        "period",
+        "periodKey",
+        "reportDate",
+        "reportTypeId",
+        "vendorId",
+        "status",
+        "isDuplicate",
+        "fileName",
+        "fileSize",
+        "mimeType",
+        "fileUrl",
+        "uploadedBy",
+        "uploadedAt",
+        "versionCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VaultSubmissionVersion": {
+      "title": "VaultSubmissionVersion",
+      "description": "Immutable historical version entry for a report submission.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "submissionId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "versionNumber": { "type": "integer" },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "fileSize": { "type": "number" },
+        "mimeType": { "type": "string", "maxLength": 150 },
+        "fileUrl": { "type": "string", "maxLength": 500 },
+        "uploadedBy": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "status": { "type": "string", "enum": ["submitted", "late"] },
+        "note": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "submissionId",
+        "versionNumber",
+        "fileName",
+        "fileSize",
+        "mimeType",
+        "fileUrl",
+        "uploadedBy",
+        "status",
+        "createdAt"
+      ]
+    },
+    "VaultUserPermission": {
+      "title": "VaultUserPermission",
+      "description": "User role and vendor upload assignment configured by Admin.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "role": { "type": "string", "enum": ["ADMIN", "MANAGER", "VENDOR_UPLOADER"] },
+        "assignedVendorId": { "type": "string", "maxLength": 128 },
+        "allowedModules": { "type": "array" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "email",
+        "role",
+        "assignedVendorId",
+        "allowedModules",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/vaultVendors/{vendorId}": {
+      "schema": { "$ref": "#/entities/VaultVendor" },
+      "description": "Vendor/unit definitions (SEV and 7 Vendors)."
+    },
+    "/vaultReportTypes/{reportTypeId}": {
+      "schema": { "$ref": "#/entities/VaultReportType" },
+      "description": "Admin-configurable report types per module and reporting period."
+    },
+    "/vaultSubmissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/VaultSubmission" },
+      "description": "Submitted report cells in the Vendor x ReportType matrix."
+    },
+    "/vaultSubmissions/{submissionId}/versions/{versionId}": {
+      "schema": { "$ref": "#/entities/VaultSubmissionVersion" },
+      "description": "Full version history for each report submission."
+    },
+    "/vaultUserPermissions/{permId}": {
+      "schema": { "$ref": "#/entities/VaultUserPermission" },
+      "description": "User upload permission assignments."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "SheetLens — Đọc & Phân tích Excel bằng AI",
+  "description": "Kéo thả file Excel (.xlsx, .xls, .csv) để xem bảng dữ liệu trực quan và để AI tự động đọc, tóm tắt, phát hiện bất thường và trả lời câu hỏi theo dữ liệu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

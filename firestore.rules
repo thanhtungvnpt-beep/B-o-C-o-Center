@@ -1,0 +1,314 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidVendor(data) {
+      return data.keys().hasAll([
+          'ownerId', 'code', 'name', 'badgeColor', 'isCentral', 'isActive', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'code', 'name', 'badgeColor', 'isCentral', 'isActive', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 40
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.badgeColor is string && data.badgeColor.size() >= 1 && data.badgeColor.size() <= 30
+        && data.isCentral is bool
+        && data.isActive is bool
+        && data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidReportType(data) {
+      return data.keys().hasAll([
+          'ownerId', 'module', 'period', 'name', 'subLabel', 'description',
+          'iconKey', 'deadlineTime', 'windowStart', 'windowEnd', 'isHidden', 'sortOrder',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'module', 'period', 'name', 'subLabel', 'description',
+          'iconKey', 'deadlineTime', 'windowStart', 'windowEnd', 'isHidden', 'sortOrder',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.module in ['PRODUCTION', 'EQM', 'QUALITY']
+        && data.period in ['HOURLY', 'DAILY', 'WEEKLY', 'MONTHLY']
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.subLabel is string && data.subLabel.size() <= 120
+        && data.description is string && data.description.size() <= 500
+        && data.iconKey is string && data.iconKey.size() <= 40
+        && data.deadlineTime is string && data.deadlineTime.size() <= 10
+        && data.windowStart is string && data.windowStart.size() <= 10
+        && data.windowEnd is string && data.windowEnd.size() <= 10
+        && data.isHidden is bool
+        && data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSubmission(data) {
+      return data.keys().hasAll([
+          'ownerId', 'module', 'period', 'periodKey', 'reportDate', 'reportTypeId', 'vendorId',
+          'status', 'isDuplicate', 'fileName', 'fileSize', 'mimeType', 'fileUrl',
+          'uploadedBy', 'uploadedAt', 'versionCount', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'module', 'period', 'periodKey', 'reportDate', 'reportTypeId', 'vendorId',
+          'status', 'isDuplicate', 'fileName', 'fileSize', 'mimeType', 'fileUrl',
+          'uploadedBy', 'uploadedAt', 'versionCount', 'note', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.module in ['PRODUCTION', 'EQM', 'QUALITY']
+        && data.period in ['HOURLY', 'DAILY', 'WEEKLY', 'MONTHLY']
+        && data.periodKey is string && data.periodKey.size() >= 1 && data.periodKey.size() <= 40
+        && data.reportDate is string && data.reportDate.size() >= 1 && data.reportDate.size() <= 20
+        && isValidId(data.reportTypeId)
+        && isValidId(data.vendorId)
+        && data.status in ['submitted', 'late']
+        && data.isDuplicate is bool
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 255
+        && data.fileSize is number && data.fileSize >= 0 && data.fileSize <= 104857600
+        && data.mimeType is string && data.mimeType.size() <= 150
+        && data.fileUrl is string && data.fileUrl.size() <= 500
+        && data.uploadedBy is string && data.uploadedBy.size() >= 1 && data.uploadedBy.size() <= 120
+        && data.uploadedAt is timestamp
+        && data.versionCount is int && data.versionCount >= 1 && data.versionCount <= 1000
+        && (!('note' in data) || (data.note is string && data.note.size() <= 500))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSubmissionVersion(data, submissionId) {
+      return data.keys().hasAll([
+          'ownerId', 'submissionId', 'versionNumber', 'fileName', 'fileSize',
+          'mimeType', 'fileUrl', 'uploadedBy', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'submissionId', 'versionNumber', 'fileName', 'fileSize',
+          'mimeType', 'fileUrl', 'uploadedBy', 'status', 'note', 'createdAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.submissionId)
+        && data.submissionId == submissionId
+        && data.versionNumber is int && data.versionNumber >= 1 && data.versionNumber <= 1000
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 255
+        && data.fileSize is number && data.fileSize >= 0 && data.fileSize <= 104857600
+        && data.mimeType is string && data.mimeType.size() <= 150
+        && data.fileUrl is string && data.fileUrl.size() <= 500
+        && data.uploadedBy is string && data.uploadedBy.size() >= 1 && data.uploadedBy.size() <= 120
+        && data.status in ['submitted', 'late']
+        && (!('note' in data) || (data.note is string && data.note.size() <= 500))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidUserPermission(data) {
+      return data.keys().hasAll([
+          'ownerId', 'displayName', 'email', 'role', 'assignedVendorId',
+          'allowedModules', 'isActive', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'displayName', 'email', 'role', 'assignedVendorId',
+          'allowedModules', 'isActive', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.email is string && data.email.size() >= 1 && data.email.size() <= 160
+        && data.role in ['ADMIN', 'MANAGER', 'VENDOR_UPLOADER']
+        && data.assignedVendorId is string && data.assignedVendorId.size() <= 128
+        && data.allowedModules is list && data.allowedModules.size() >= 1 && data.allowedModules.size() <= 5
+        && data.allowedModules[0] is string && data.allowedModules[0].size() <= 20
+        && data.isActive is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function ownsParentSubmission(submissionId) {
+      return exists(/databases/$(database)/documents/vaultSubmissions/$(submissionId))
+        && get(/databases/$(database)/documents/vaultSubmissions/$(submissionId)).data.ownerId == request.auth.uid;
+    }
+
+    function ownsParentSubmissionAfter(submissionId) {
+      return existsAfter(/databases/$(database)/documents/vaultSubmissions/$(submissionId))
+        && getAfter(/databases/$(database)/documents/vaultSubmissions/$(submissionId)).data.ownerId == request.auth.uid;
+    }
+
+    match /vaultVendors/{vendorId} {
+      allow get: if isSignedIn() && isValidId(vendorId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+
+      allow create: if isSignedIn()
+        && isVerifiedUser()
+        && isValidId(vendorId)
+        && isValidVendor(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn()
+        && isVerifiedUser()
+        && isValidId(vendorId)
+        && isValidVendor(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['code', 'name', 'badgeColor', 'isCentral', 'isActive', 'sortOrder', 'updatedAt'])
+        );
+
+      allow delete: if isSignedIn() && isVerifiedUser() && isValidId(vendorId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /vaultReportTypes/{reportTypeId} {
+      allow get: if isSignedIn() && isValidId(reportTypeId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+
+      allow create: if isSignedIn()
+        && isVerifiedUser()
+        && isValidId(reportTypeId)
+        && isValidReportType(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn()
+        && isVerifiedUser()
+        && isValidId(reportTypeId)
+        && isValidReportType(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'module', 'period', 'name', 'subLabel', 'description', 'iconKey',
+            'deadlineTime', 'windowStart', 'windowEnd', 'isHidden', 'sortOrder', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isSignedIn() && isVerifiedUser() && isValidId(reportTypeId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /vaultSubmissions/{submissionId} {
+      allow get: if isSignedIn() && isValidId(submissionId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+
+      allow create: if isSignedIn()
+        && isVerifiedUser()
+        && isValidId(submissionId)
+        && isValidSubmission(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn()
+        && isVerifiedUser()
+        && isValidId(submissionId)
+        && isValidSubmission(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().module == existing().module
+        && incoming().period == existing().period
+        && incoming().periodKey == existing().periodKey
+        && incoming().reportTypeId == existing().reportTypeId
+        && incoming().vendorId == existing().vendorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'isDuplicate', 'fileName', 'fileSize', 'mimeType', 'fileUrl',
+            'uploadedBy', 'uploadedAt', 'versionCount', 'note', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isSignedIn() && isVerifiedUser() && isValidId(submissionId) && existing().ownerId == request.auth.uid;
+
+      match /versions/{versionId} {
+        allow get: if isSignedIn()
+          && isValidId(submissionId)
+          && isValidId(versionId)
+          && existing().ownerId == request.auth.uid
+          && ownsParentSubmission(submissionId);
+
+        allow list: if isSignedIn()
+          && isValidId(submissionId)
+          && existing().ownerId == request.auth.uid
+          && ownsParentSubmission(submissionId);
+
+        allow create: if isSignedIn()
+          && isVerifiedUser()
+          && isValidId(submissionId)
+          && isValidId(versionId)
+          && isValidSubmissionVersion(incoming(), submissionId)
+          && incoming().createdAt == request.time
+          && ownsParentSubmissionAfter(submissionId);
+
+        allow update: if false;
+
+        allow delete: if isSignedIn()
+          && isVerifiedUser()
+          && isValidId(submissionId)
+          && isValidId(versionId)
+          && existing().ownerId == request.auth.uid
+          && ownsParentSubmission(submissionId);
+      }
+    }
+
+    match /vaultUserPermissions/{permId} {
+      allow get: if isSignedIn() && isValidId(permId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+
+      allow create: if isSignedIn()
+        && isVerifiedUser()
+        && isValidId(permId)
+        && isValidUserPermission(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn()
+        && isVerifiedUser()
+        && isValidId(permId)
+        && isValidUserPermission(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'email', 'role', 'assignedVendorId', 'allowedModules', 'isActive', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isSignedIn() && isVerifiedUser() && isValidId(permId) && existing().ownerId == request.auth.uid;
+    }
+  }
+}
